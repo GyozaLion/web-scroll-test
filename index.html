@@ -3,214 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antonius Andrian | Bio</title>
+    <title>ANTONIUS VI | Official Bio</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg-color: #000;
+            --primary: #ff0055; /* Vice Pink */
+            --secondary: #00d4ff; /* Vice Blue */
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            background-color: #000;
+            background-color: var(--bg-color);
             color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow-x: hidden; /* Prevent horizontal scrollbars during zoom */
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
         }
 
-        /* THE SCROLL CONTAINER
-           This creates the "height" needed to scroll, even though the visual elements are pinned.
-           300vh means the scroll distance is 3x the screen height.
-        */
-        .scroll-container {
-            height: 350vh; 
-            position: relative;
-        }
-
-        /* THE PINNED HERO SECTION
-           This stays fixed on the screen while you scroll through the .scroll-container
-        */
-        .sticky-hero {
+        /* --- THE VIEWPORT CONTAINER --- */
+        .viewport {
+            height: 100vh;
+            width: 100%;
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
-            z-index: 10;
-            pointer-events: none; /* Let clicks pass through to content if needed */
-        }
-
-        /* THE BACKGROUND (Revealed inside/behind the text) 
-           We use a gradient here, but you can replace the URL with a photo of your BMW or Drone projects.
-        */
-        .hero-background {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            /* A cool cyberpunk/sunset gradient reminiscent of GTA style */
-            background: linear-gradient(135deg, #ff0055, #220033, #00d4ff); 
             z-index: 1;
         }
 
-        /* THE MASK (The Text)
-           This sits on top of the background. We use 'mix-blend-mode' or SVG masking 
-           to make the text transparent and the surroundings black, creates the "hole" effect.
-           For this simple version, we will scale the TEXT up.
-        */
-        .zoom-text {
-            font-size: 8vw;
-            font-weight: 900;
-            text-transform: uppercase;
-            color: #fff; 
-            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        /* --- THE BACKGROUND (Visible through the text) --- */
+        .bg-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* High Res Neon Tokyo Image */
+            background-image: url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?q=80&w=2994&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            transform: scale(1.1); /* Slight zoom for parallax */
+        }
+
+        /* --- THE BLACK MASK (The "Solid" part with the hole) --- */
+        .mask-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000;
             z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* This is the magic: The text cuts a hole in the black background */
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="180">ANTONIUS</text></svg>');
+            mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="180">ANTONIUS</text></svg>');
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            -webkit-mask-size: 80% auto; /* Initial Size */
+            mask-size: 80% auto;
+        }
+
+        /* --- SUBTITLES (Fade out on scroll) --- */
+        .hero-meta {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
             text-align: center;
-            line-height: 1.1;
-            /* Critical for the zoom smoothness */
-            transform-origin: center center; 
-            will-change: transform, opacity;
+            z-index: 3;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.8rem;
+            opacity: 0.7;
         }
 
-        .zoom-text span {
-            display: block;
-            font-size: 0.4em;
-            font-weight: 300;
-            letter-spacing: 5px;
-            margin-top: 10px;
+        /* --- THE SCROLL SPACER (Invisible, gives us length to scroll) --- */
+        .scroller-proxy {
+            height: 400vh; /* Scroll distance */
+            position: relative;
+            z-index: 0;
         }
 
-        /* THE CONTENT SECTION
-           This appears "after" the zoom effect finishes.
-        */
+        /* --- THE CONTENT SECTION (Appears after zoom) --- */
         .content-section {
             position: relative;
-            z-index: 20;
-            margin-top: 350vh; /* Pushes content below the scroll area */
-            background-color: #111;
+            z-index: 10;
+            background: #000;
             min-height: 100vh;
-            padding: 100px 20px;
+            padding-top: 100px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .header-row {
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 80px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
         }
 
-        .bio-card {
-            max-width: 800px;
-            background: #1a1a1a;
-            padding: 50px;
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            border: 1px solid #333;
+        h2 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 4rem;
+            line-height: 0.9;
+            background: linear-gradient(to right, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .bio-card h2 {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            color: #ff0055;
+        .role {
+            font-family: 'Unbounded', sans-serif;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
         }
 
-        .bio-card p {
-            font-size: 1.1rem;
-            line-height: 1.8;
+        .bio-text {
+            font-size: 1.5rem;
+            line-height: 1.6;
             color: #ccc;
-            margin-bottom: 20px;
+            max-width: 800px;
+            margin-bottom: 100px;
         }
 
-        .interests {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-top: 30px;
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 150px;
         }
 
-        .tag {
-            background: #333;
+        .stat-card {
+            background: #111;
+            padding: 30px;
+            border-left: 2px solid var(--secondary);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover { transform: translateY(-10px); }
+
+        .stat-card h3 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
             color: #fff;
-            padding: 8px 16px;
-            border-radius: 50px;
-            font-size: 0.9rem;
-            border: 1px solid #444;
+        }
+
+        .stat-card p { color: #888; font-size: 0.95rem; line-height: 1.5; }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 50px 0;
+            font-size: 0.8rem;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
 
     </style>
 </head>
 <body>
 
-    <div class="scroll-container">
-        
-        <div class="sticky-hero">
-            <div class="hero-background"></div>
-            <h1 class="zoom-text" id="zoomText">
-                Antonius Andrian
-                <span>CREATIVE / ENGINEER</span>
-            </h1>
+    <div class="viewport">
+        <div class="bg-layer"></div>
+        <div class="mask-layer"></div>
+        <div class="hero-meta">
+            <p>Scroll to Enter</p>
+            <p style="color: var(--primary); font-weight: bold; margin-top:10px;">TRAILER 1</p>
         </div>
-
     </div>
 
+    <div class="scroller-proxy"></div>
+
     <div class="content-section">
-        <div class="bio-card">
-            <h2>About Me</h2>
-            <p>
-                Hello, I am <strong>Antonius Andrian</strong>. I bridge the gap between hardware engineering and creative design. 
-                My work focuses on pushing the boundaries of what's possible with microcontrollers and custom machinery.
-            </p>
-            <p>
-                Currently, I am diving deep into <strong>underwater robotics</strong>, building custom drones 
-                designed for exploration. When I'm not soldering <strong>ESP32</strong> boards or 
-                programming control logic, you can find me appreciating the engineering behind 
-                <strong>BMW</strong> cars or exploring Japanese pop culture.
-            </p>
+        <div class="container">
             
-            <div class="interests">
-                <span class="tag">ESP32 & IoT</span>
-                <span class="tag">Robotics</span>
-                <span class="tag">Automotive (BMW)</span>
-                <span class="tag">Japanese Culture</span>
-                <span class="tag">Video Games</span>
+            <div class="header-row">
+                <div>
+                    <div class="role">ENGINEER / CREATIVE</div>
+                    <h2>SYSTEM<br>OVERRIDE</h2>
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #333;">2026</div>
             </div>
+
+            <p class="bio-text">
+                I am <strong>Antonius Andrian</strong>. Based in the intersection of hardware and art. 
+                I don't just write code; I build the machines that run it. From underwater exploration 
+                drones to custom ESP32 micro-architectures.
+            </p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>ENGINEERING</h3>
+                    <p>Specialized in <strong>ESP32</strong> development and custom circuit design. Currently prototyping autonomous underwater vehicles.</p>
+                </div>
+                <div class="stat-card" style="border-color: var(--primary)">
+                    <h3>AUTOMOTIVE</h3>
+                    <p>Deep appreciation for German engineering. <strong>BMW</strong> enthusiast focused on performance modification and aesthetics.</p>
+                </div>
+                <div class="stat-card">
+                    <h3>CULTURE</h3>
+                    <p>Heavily influenced by Japanese design philosophy and pop culture. Bridging the gap between traditional craft and future tech.</p>
+                </div>
+            </div>
+
         </div>
+        <footer>
+            Rockstar Games Aesthetic Tribute <br> Antonius Andrian © 2026
+        </footer>
     </div>
 
     <script>
-        const zoomText = document.getElementById('zoomText');
-        const heroSection = document.querySelector('.sticky-hero');
-        
-        // Configuration
-        const MAX_SCALE = 50; // How big the text gets before disappearing
-        
-        window.addEventListener('scroll', () => {
-            const scrollY = window.scrollY;
-            const windowHeight = window.innerHeight;
-            
-            // Calculate scale based on scroll position
-            // We divide by windowHeight to create a ratio. 
-            // The +1 ensures we start at normal size.
-            let scale = 1 + (scrollY / windowHeight) * 15; 
+        gsap.registerPlugin(ScrollTrigger);
 
-            // Calculate opacity (fade out as it gets too big to prevent pixelation)
-            // Starts fading out when scale hits 20
-            let opacity = 1;
-            if (scale > 20) {
-                opacity = 1 - ((scale - 20) / 10);
-            }
-            if (opacity < 0) opacity = 0;
+        // 1. The Mask Zoom Effect
+        // We are animating the 'mask-size' CSS property to simulate flying through the text.
+        gsap.to(".mask-layer", {
+            scrollTrigger: {
+                trigger: ".scroller-proxy",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1, // Smooth scrubbing
+            },
+            maskSize: "5000% auto", // Scale the text hole to be massive
+            ease: "power2.in", // Starts slow, gets fast
+        });
 
-            // Apply transformations
-            if (scale < MAX_SCALE) {
-                zoomText.style.transform = `scale(${scale})`;
-                zoomText.style.opacity = opacity;
-                heroSection.style.display = 'flex'; // Ensure it's visible
-            } else {
-                // Hide it completely when done to save resources
-                zoomText.style.opacity = 0; 
-            }
+        // 2. Fade out the black layer eventually so it doesn't block clicks
+        gsap.to(".mask-layer", {
+            scrollTrigger: {
+                trigger: ".scroller-proxy",
+                start: "70% center", // Near the end of the scroll
+                end: "90% center",
+                scrub: true,
+            },
+            opacity: 0,
+            pointerEvents: "none" // Let user click things underneath
+        });
+
+        // 3. Parallax the Background
+        gsap.to(".bg-layer", {
+            scrollTrigger: {
+                trigger: ".scroller-proxy",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: true,
+            },
+            scale: 1, // Zoom out slightly as we enter
+            filter: "brightness(0.5)" // Darken it as we read content
+        });
+
+        // 4. Fade out the "Scroll to Enter" text immediately
+        gsap.to(".hero-meta", {
+            scrollTrigger: {
+                trigger: ".scroller-proxy",
+                start: "top top",
+                end: "10% top",
+                scrub: true,
+            },
+            opacity: 0
         });
     </script>
 </body>
