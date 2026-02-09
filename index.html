@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antonius Andrian | Bio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scrollbars during zoom */
+        }
+
+        /* THE SCROLL CONTAINER
+           This creates the "height" needed to scroll, even though the visual elements are pinned.
+           300vh means the scroll distance is 3x the screen height.
+        */
+        .scroll-container {
+            height: 350vh; 
+            position: relative;
+        }
+
+        /* THE PINNED HERO SECTION
+           This stays fixed on the screen while you scroll through the .scroll-container
+        */
+        .sticky-hero {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 10;
+            pointer-events: none; /* Let clicks pass through to content if needed */
+        }
+
+        /* THE BACKGROUND (Revealed inside/behind the text) 
+           We use a gradient here, but you can replace the URL with a photo of your BMW or Drone projects.
+        */
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* A cool cyberpunk/sunset gradient reminiscent of GTA style */
+            background: linear-gradient(135deg, #ff0055, #220033, #00d4ff); 
+            z-index: 1;
+        }
+
+        /* THE MASK (The Text)
+           This sits on top of the background. We use 'mix-blend-mode' or SVG masking 
+           to make the text transparent and the surroundings black, creates the "hole" effect.
+           For this simple version, we will scale the TEXT up.
+        */
+        .zoom-text {
+            font-size: 8vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff; 
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 2;
+            text-align: center;
+            line-height: 1.1;
+            /* Critical for the zoom smoothness */
+            transform-origin: center center; 
+            will-change: transform, opacity;
+        }
+
+        .zoom-text span {
+            display: block;
+            font-size: 0.4em;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-top: 10px;
+        }
+
+        /* THE CONTENT SECTION
+           This appears "after" the zoom effect finishes.
+        */
+        .content-section {
+            position: relative;
+            z-index: 20;
+            margin-top: 350vh; /* Pushes content below the scroll area */
+            background-color: #111;
+            min-height: 100vh;
+            padding: 100px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .bio-card {
+            max-width: 800px;
+            background: #1a1a1a;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+
+        .bio-card h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff0055;
+        }
+
+        .bio-card p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .interests {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .tag {
+            background: #333;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            border: 1px solid #444;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="scroll-container">
+        
+        <div class="sticky-hero">
+            <div class="hero-background"></div>
+            <h1 class="zoom-text" id="zoomText">
+                Antonius Andrian
+                <span>CREATIVE / ENGINEER</span>
+            </h1>
+        </div>
+
+    </div>
+
+    <div class="content-section">
+        <div class="bio-card">
+            <h2>About Me</h2>
+            <p>
+                Hello, I am <strong>Antonius Andrian</strong>. I bridge the gap between hardware engineering and creative design. 
+                My work focuses on pushing the boundaries of what's possible with microcontrollers and custom machinery.
+            </p>
+            <p>
+                Currently, I am diving deep into <strong>underwater robotics</strong>, building custom drones 
+                designed for exploration. When I'm not soldering <strong>ESP32</strong> boards or 
+                programming control logic, you can find me appreciating the engineering behind 
+                <strong>BMW</strong> cars or exploring Japanese pop culture.
+            </p>
+            
+            <div class="interests">
+                <span class="tag">ESP32 & IoT</span>
+                <span class="tag">Robotics</span>
+                <span class="tag">Automotive (BMW)</span>
+                <span class="tag">Japanese Culture</span>
+                <span class="tag">Video Games</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const zoomText = document.getElementById('zoomText');
+        const heroSection = document.querySelector('.sticky-hero');
+        
+        // Configuration
+        const MAX_SCALE = 50; // How big the text gets before disappearing
+        
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            
+            // Calculate scale based on scroll position
+            // We divide by windowHeight to create a ratio. 
+            // The +1 ensures we start at normal size.
+            let scale = 1 + (scrollY / windowHeight) * 15; 
+
+            // Calculate opacity (fade out as it gets too big to prevent pixelation)
+            // Starts fading out when scale hits 20
+            let opacity = 1;
+            if (scale > 20) {
+                opacity = 1 - ((scale - 20) / 10);
+            }
+            if (opacity < 0) opacity = 0;
+
+            // Apply transformations
+            if (scale < MAX_SCALE) {
+                zoomText.style.transform = `scale(${scale})`;
+                zoomText.style.opacity = opacity;
+                heroSection.style.display = 'flex'; // Ensure it's visible
+            } else {
+                // Hide it completely when done to save resources
+                zoomText.style.opacity = 0; 
+            }
+        });
+    </script>
+</body>
+</html>
